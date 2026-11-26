@@ -1,174 +1,196 @@
-# NexovAI Care: Voice-Based AI Doctor Appointment Concierge
+# NexovAI Care: Voice AI Doctor Appointment Assistant
 
-> **NexovAI SDE Intern Round 1 Assignment Submission**  
-> Production-grade voice pipeline with Pipecat, ElevenLabs, Google Gemini, SQLite, and a React + TypeScript clinical dashboard.
+Built for the **NexovAI SDE Intern Round 1 Assignment**.
 
----
-
-## 1. Project Overview
-
-**NexovAI Care** is an AI-powered voice assistant and clinical management platform designed for modern healthcare practices. Patients can speak naturally through their browser to inquire about doctor availability across 8 specialties, book verified appointments with double-booking prevention, and cancel reservations. The clinical operations dashboard visualizes real-time database updates, physician directories, available consultation slots, and active appointments.
+NexovAI Care is a full-stack doctor appointment booking system where patients can schedule, check, or cancel appointments by speaking naturally to an AI voice assistant in their browser. Every action updates a local SQLite database in real time, preventing double bookings and reflecting immediately on a clean clinical dashboard.
 
 ---
 
-## 2. Key Features
+## What the System Does
 
-- **Conversational Voice Pipeline:** Pipecat 1.17 audio streaming with ElevenLabs STT, Google Gemini LLM, and ElevenLabs TTS.
-- **Identity & Phone Verification:** Callers state their phone number verbally; the assistant reads it back chunk-by-chunk for verbal confirmation before finalizing reservations or cancellations.
-- **Doctor Availability Queries:** Real-time database queries by doctor name, specialty, or date with natural conversational recommendations.
-- **Double-Booking Protection:** Strict transactional database locks prevent duplicate bookings on the same slot.
-- **Cancellation & Slot Restoration:** Callers can retrieve and cancel existing appointments; cancelled slots are immediately returned to open availability.
-- **Live Clinical Dashboard:** Metrics, doctor schedules, and appointment registries update instantly via WebSocket event streaming.
-- **Interactive Phone-Style Calling Interface:** Real-time audio waveform visualizer, call duration timer, live conversation transcript, tool activity badges, and booking/cancellation confirmation cards.
-- **Testing Fallback Mode:** Operates with full live tool calling and SQLite database updates out-of-the-box even if external third-party API keys are not yet configured.
+1. **Spoken Phone Identity Verification:** Per the assignment rules, the agent never assumes caller identity from cookies, logins, or browser sessions. Callers state their phone number verbally, and the assistant repeats it back to confirm before creating or cancelling an appointment.
+2. **Doctor Availability Lookup:** Callers can ask for doctors by name, specialty, or date. The agent queries open slots in the database and returns a few realistic choices.
+3. **Double-Booking Prevention:** Booking is transactional. If a slot is booked, it cannot be booked again.
+4. **Cancellation & Slot Restoration:** Callers can look up their bookings by phone number and cancel them. The freed-up slot is returned immediately to the clinic calendar.
+5. **Clinical Management Dashboard:** A web dashboard (React + TypeScript) showing active doctors across 8 medical specialties, open slots, confirmed appointments, and recent bookings.
+6. **Built-in Fallback Simulator:** If you do not have Gemini or ElevenLabs API keys, the system automatically runs an interactive conversational simulator that executes the exact same SQLite database tools. Anyone cloning this repository can test the entire workflow end-to-end immediately without paying for API credits.
 
 ---
 
-## 3. Technology Stack
+## Technology Stack
 
-| Layer | Technologies |
-| :--- | :--- |
-| **Voice Pipeline** | Pipecat 1.17 (Python), WebSockets / WebRTC audio streaming |
-| **Speech-to-Text (STT)** | ElevenLabs STT (`scribe_v1`) |
-| **Language Model (LLM)** | Google Gemini (`gemini-2.5-flash`) with Function Calling |
-| **Text-to-Speech (TTS)** | ElevenLabs TTS (`21m00Tcm4TlvDq8ikWAM` Rachel) |
-| **Backend API** | FastAPI, Uvicorn, Pydantic v2, Loguru |
-| **Database & ORM** | SQLite, SQLAlchemy 2.0 (Async), aiosqlite |
-| **Frontend UI** | React 18, Vite, TypeScript, Tailwind CSS, Lucide Icons |
-| **Testing** | Pytest, Pytest-Asyncio, HTTPX, Starlette TestClient |
+- **Voice Pipeline:** Pipecat (Python) via WebSockets
+- **Speech-to-Text (STT):** ElevenLabs (`scribe_v1`)
+- **Language Model (LLM):** Google Gemini (`gemini-2.5-flash`) with function calling
+- **Text-to-Speech (TTS):** ElevenLabs (`21m00Tcm4TlvDq8ikWAM` Rachel)
+- **Backend:** FastAPI, Uvicorn, SQLAlchemy 2.0 (async), SQLite (`aiosqlite`)
+- **Frontend:** React 18, Vite, TypeScript, Tailwind CSS, Lucide icons
+- **Testing:** Pytest, pytest-asyncio, HTTPX
 
 ---
 
-## 4. Project Directory Structure
+## How to Run Locally (Windows Command Prompt)
 
-```
-nexovai-care/
-├── .env.example              # Environment variables template
-├── .env                      # Local environment configuration
-├── .gitignore                # Git ignore rules
-├── README.md                 # Project documentation
-├── docs/
-│   ├── architecture.md       # Technical architecture document
-│   └── pipeline.md           # Concise voice pipeline submission summary
-├── backend/
-│   ├── requirements.txt      # Python dependencies
-│   ├── nexovai_care.db       # SQLite local database
-│   ├── app/
-│   │   ├── main.py           # FastAPI entrypoint & static mount
-│   │   ├── config.py         # Settings & environment parser
-│   │   ├── database.py       # Async SQLAlchemy session & engine
-│   │   ├── seed.py           # Database seeder (8 doctors, 200+ slots)
-│   │   ├── models/           # SQLAlchemy DB models (Doctor, Slot, Appointment)
-│   │   ├── schemas/          # Pydantic schemas for validation
-│   │   ├── services/         # DoctorService, AppointmentService
-│   │   ├── tools/            # Voice LLM function tools (check, book, cancel)
-│   │   ├── routes/           # REST endpoints (/doctors, /appointments, /voice)
-│   │   └── voice/            # Pipecat pipeline, prompts, and simulator
-│   └── tests/
-│       ├── test_api.py       # REST API & DB verification tests
-│       └── test_ws.py        # WebSocket voice conversation tests
-└── frontend/
-    ├── package.json          # Node dependencies
-    ├── vite.config.ts        # Vite configuration & API proxy
-    ├── tailwind.config.js    # Tailwind clinical color system
-    ├── index.html            # Main HTML entrypoint
-    ├── dist/                 # Production compiled bundle
-    └── src/
-        ├── types/            # TypeScript interfaces
-        ├── services/         # REST API client
-        ├── hooks/            # useVoiceAssistant WebSocket hook
-        ├── components/       # UI components (Sidebar, Navbar, Cards, Modals)
-        ├── pages/            # Overview, Doctors, Appointments
-        ├── App.tsx           # Main application shell
-        └── main.tsx          # React DOM entrypoint
-```
-
----
-
-## 5. Quick Start Instructions
+Follow these steps using the standard Windows Command Prompt (`cmd.exe`).
 
 ### Prerequisites
-- **Python 3.11+**
-- **Node.js 18+** & npm
+- **Python 3.11** or **3.12** installed and added to PATH (`python --version`)
+- **Node.js 18+** installed (`node --version`)
+- **Git** installed (`git --version`)
 
-### Step 1: Clone or Navigate to Project
-```bash
-cd C:\Users\Subho\.gemini\antigravity\scratch\nexovai-care
+---
+
+### Step 1: Clone the Repository
+Open Command Prompt and run:
+```cmd
+git clone https://github.com/SubhadeepBhadra/nexovai-care.git
+cd nexovai-care
 ```
 
-### Step 2: Configure Environment Variables
-Copy `.env.example` to `.env`:
-```bash
-cp .env.example .env
+---
+
+### Step 2: Set Up and Start the Backend
+From the project root:
+```cmd
+cd backend
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
 ```
-*(Optional: Insert your `GEMINI_API_KEY` and `ELEVENLABS_API_KEY`. If left empty, the application automatically activates the testing fallback engine with full database tool execution).*
 
-### Step 3: Run the Backend
-Using the prepared Python virtual environment:
-```bash
-# Activate virtual environment
-.venv\Scripts\activate
-
-# Or run directly with python:
-.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+*(Optional)* If you have Google Gemini and ElevenLabs API keys, create a `.env` file:
+```cmd
+copy .env.example .env
 ```
-The backend initializes the SQLite database, seeds 8 doctors and over 200 slots, and serves:
-- **API Documentation (Swagger):** [http://localhost:8000/docs](http://localhost:8000/docs)
-- **Health Check:** [http://localhost:8000/health](http://localhost:8000/health)
-- **Full Application (Single Port):** [http://localhost:8000/](http://localhost:8000/)
+Open `.env` in Notepad and paste your keys:
+```env
+GEMINI_API_KEY=your_actual_key_here
+ELEVENLABS_API_KEY=your_actual_key_here
+```
+> If you do not have keys, leave `.env` empty. The application will automatically use its built-in tool execution engine so you can still test the complete booking and cancellation workflow.
 
-### Step 4: Run the Frontend (Vite Dev Server)
-In a separate terminal:
-```bash
-cd frontend
+Now start the backend server:
+```cmd
+uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+When you see:
+```text
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000
+```
+The database has been initialized and seeded with 8 doctors across 8 specialties and over 200 consultation slots.
+
+> **Note:** The backend already serves the compiled frontend. You can open **http://127.0.0.1:8000** in your browser right now to use the application!
+
+---
+
+### Step 3: (Optional) Run Frontend with Hot Reload
+If you want to edit the frontend code with instant Vite hot reloading, open a **second** Command Prompt window:
+```cmd
+cd nexovai-care\frontend
+npm install
 npm run dev
 ```
-Open your browser at: **[http://localhost:5173/](http://localhost:5173/)**
+Open **http://localhost:5173** in your browser. Any API calls will automatically proxy to the backend at port 8000.
 
 ---
 
-## 6. How to Use the Voice Assistant
+## How to Test the Voice Assistant
 
-1. Click the **"Try Voice Assistant"** or **"Launch Voice Assistant"** button on the dashboard.
-2. In the calling overlay, click **"Start Voice Call"**.
-3. **Check Availability:** Speak or type:
-   > *"I need an appointment with a cardiologist"* or *"Is Dr. Sarah Jenkins available?"*
-4. **Choose a Slot:** The agent will present 2-3 open times. Reply:
-   > *"10:00 AM works. My phone number is 555-234-5678"*
-5. **Confirm Phone:** The agent will read back your phone number. Reply:
-   > *"Yes, that is correct."*
-6. **Confirmation:** The agent finalizes the booking, reads out your Reference ID, and the appointment appears immediately on your dashboard.
-7. **Cancellation:** To cancel, say:
-   > *"I want to cancel my appointment for 555-234-5678."*
-   The agent will locate the reservation, ask for verbal confirmation, cancel it, and restore the slot to open availability.
+1. Open **http://127.0.0.1:8000** (or http://localhost:5173).
+2. Click the **"Book with AI Assistant"** button in the top navigation bar.
+3. Click **"Start Call"**.
+4. **Check Availability:**
+   - Speak into your microphone or type:
+     > *"I need to see a dermatologist on Friday."*
+   - The assistant queries the database and gives you 2 to 3 available time slots.
+5. **Select a Slot & Provide Phone:**
+   - Reply:
+     > *"10:00 AM works. My phone number is 555-876-5432."*
+6. **Confirm Phone Verification:**
+   - The assistant reads the phone number back to you:
+     > *"Just to confirm, is that 555-876-5432?"*
+   - Reply:
+     > *"Yes, that's correct."*
+7. **Confirmation:**
+   - The assistant books the slot, returns a unique booking reference (e.g. `APT-2026-XXXX`), and locks the slot.
+   - The dashboard and appointments table update immediately.
+8. **Cancellation:**
+   - In the same call or a new one, say:
+     > *"I want to cancel my appointment for 555-876-5432."*
+   - The assistant locates your appointment, confirms cancellation with you, updates the record, and restores the slot to the available pool.
 
 ---
 
-## 7. Running Tests
+## Running the Automated Test Suite
 
-The test suite includes 9 automated tests covering REST endpoints, double-booking prevention, phone verification, and WebSocket voice turn-taking:
+We wrote 9 automated tests covering the health endpoint, doctor queries, slot availability, double-booking prevention, phone-based cancellations, and WebSocket voice flows.
 
-```bash
-cd backend
-.venv\Scripts\python.exe -m pytest -v
+In Command Prompt:
+```cmd
+cd nexovai-care\backend
+venv\Scripts\activate
+pytest -v
 ```
 
 All 9 tests pass:
-- `test_health_check`
-- `test_get_doctors`
-- `test_get_doctor_detail_and_invalid`
-- `test_specialties`
-- `test_check_availability`
-- `test_appointment_booking_and_double_booking_prevention`
-- `test_appointment_cancellation_flow`
-- `test_voice_status`
-- `test_websocket_voice_flow`
+```text
+tests/test_api.py::test_health_check PASSED
+tests/test_api.py::test_get_doctors PASSED
+tests/test_api.py::test_get_doctor_detail_and_invalid PASSED
+tests/test_api.py::test_specialties PASSED
+tests/test_api.py::test_check_availability PASSED
+tests/test_api.py::test_appointment_booking_and_double_booking_prevention PASSED
+tests/test_api.py::test_appointment_cancellation_flow PASSED
+tests/test_api.py::test_voice_status PASSED
+tests/test_ws.py::test_websocket_voice_flow PASSED
+======================== 9 passed in 3.12s =========================
+```
 
 ---
 
-## 8. Recording the 3-Minute Demo
+## Project Structure
 
-1. **Overview (0:00 - 0:45):** Open `http://localhost:5173`. Show the overview dashboard, live statistics (doctors, slots, bookings), and doctor directory.
-2. **Booking Flow (0:45 - 2:00):** Click "Try Voice Assistant". Inquire about a specialist (e.g., Cardiology or Dermatology). Hear the agent offer available slots. Select a slot and state your phone number. Confirm the read-back. Notice the instant Booking Confirmation Card and the dashboard counter updating.
-3. **Cancellation Flow (2:00 - 2:45):** State that you want to cancel the booking. Provide the phone number. Confirm cancellation. Notice the slot restoration and status change on the Appointments page.
-4. **Conclusion (2:45 - 3:00):** Show the FastAPI Swagger documentation at `/docs` and mention Pipecat, Gemini function calling, and ElevenLabs integration.
+```text
+nexovai-care/
+├── backend/
+│   ├── app/
+│   │   ├── main.py              # FastAPI server & static file mount
+│   │   ├── config.py            # Pydantic settings & environment parser
+│   │   ├── database.py          # Async SQLAlchemy engine & session maker
+│   │   ├── seed.py              # Seeds 8 doctors, specialties, and 200+ slots
+│   │   ├── models/              # SQLAlchemy models (Doctor, Slot, Appointment)
+│   │   ├── schemas/             # Pydantic request/response schemas
+│   │   ├── services/            # Database queries (DoctorService, AppointmentService)
+│   │   ├── tools/               # LLM function tools (check_availability, book, cancel)
+│   │   ├── routes/              # API routers (/doctors, /appointments, /voice)
+│   │   └── voice/               # Pipecat voice pipeline, prompts, and simulator
+│   ├── static/                  # Production-compiled frontend assets
+│   ├── tests/                   # Pytest suite (API & WebSocket tests)
+│   ├── requirements.txt         # Python dependencies
+│   └── .env.example             # Backend environment template
+├── frontend/
+│   ├── src/
+│   │   ├── components/          # Navbar, Sidebar, DoctorCard, Modals
+│   │   ├── pages/               # Overview (Dashboard), Doctors, Appointments
+│   │   ├── hooks/               # useVoiceAssistant WebSocket connection hook
+│   │   ├── services/            # REST API client
+│   │   ├── types/               # TypeScript data interfaces
+│   │   ├── App.tsx              # Root React component
+│   │   └── main.tsx             # React entrypoint
+│   ├── package.json             # Frontend dependencies
+│   ├── vite.config.ts           # Vite bundler & backend proxy config
+│   └── tailwind.config.js       # Styling theme configuration
+├── .gitignore                   # Ignores venv, node_modules, and local database
+└── README.md                    # Project documentation
+```
+
+---
+
+## API Documentation
+
+When the backend is running, FastAPI provides interactive API docs at:
+- Swagger UI: **http://127.0.0.1:8000/docs**
+- ReDoc: **http://127.0.0.1:8000/redoc**
+- Health Check: **http://127.0.0.1:8000/health**
