@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, Filter, Stethoscope, UserCheck } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { DoctorCard } from '../components/DoctorCard';
 import { Doctor, SpecialtyCount } from '../types';
 
@@ -31,47 +31,46 @@ export const Doctors: React.FC<DoctorsProps> = ({
   });
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <div className="space-y-4 max-w-[1440px] mx-auto font-sans">
       {/* Search and Filters Bar */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm space-y-4">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-lg border border-graphite-200/80 p-4 shadow-2xs space-y-3">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+            <Search className="w-3.5 h-3.5 text-graphite-400 absolute left-3 top-2.5" />
             <input
               type="text"
-              placeholder="Search by physician name, specialty, or condition..."
+              placeholder="Filter by name, specialty, or condition..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 bg-slate-50/50"
+              className="w-full h-8 pl-8 pr-3 text-xs rounded-md border border-graphite-200 focus:outline-none focus:border-graphite-400 bg-graphite-50/50"
             />
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-slate-500 shrink-0 font-medium">
-            <UserCheck className="w-4 h-4 text-teal-600" />
-            <span>Showing {filteredDoctors.length} of {doctors.length} Doctors</span>
+          <div className="text-xs font-mono text-graphite-500 shrink-0">
+            {filteredDoctors.length} of {doctors.length} physicians
           </div>
         </div>
 
         {/* Specialty Filter Chips */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-1 scrollbar-none">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
           <button
             onClick={() => setSelectedSpecialty('all')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
+            className={`h-7 px-2.5 rounded text-xs font-medium whitespace-nowrap transition-colors border ${
               selectedSpecialty === 'all'
-                ? 'bg-navy-950 text-white'
-                : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
+                ? 'bg-graphite-900 text-white border-transparent'
+                : 'bg-graphite-100 hover:bg-graphite-200 text-graphite-600 border-graphite-200/60'
             }`}
           >
-            All Specialties
+            All departments
           </button>
           {specialties.map((s) => (
             <button
               key={s.specialty}
               onClick={() => setSelectedSpecialty(s.specialty)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
+              className={`h-7 px-2.5 rounded text-xs font-medium whitespace-nowrap transition-colors border ${
                 selectedSpecialty.toLowerCase() === s.specialty.toLowerCase()
-                  ? 'bg-teal-600 text-white'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
+                  ? 'bg-graphite-900 text-white border-transparent'
+                  : 'bg-graphite-100 hover:bg-graphite-200 text-graphite-600 border-graphite-200/60'
               }`}
             >
               {s.specialty}
@@ -82,13 +81,11 @@ export const Doctors: React.FC<DoctorsProps> = ({
 
       {/* Doctors Grid */}
       {filteredDoctors.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-slate-400">
-          <Stethoscope className="w-12 h-12 mx-auto text-slate-300 mb-2" />
-          <p className="text-sm font-semibold text-slate-700">No doctors matched your search criteria.</p>
-          <p className="text-xs text-slate-500 mt-1">Try clearing your filters or searching for another medical specialty.</p>
+        <div className="bg-white rounded-lg border border-graphite-200/80 p-12 text-center text-graphite-400 font-mono text-xs">
+          No matching physicians found in registry.
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {filteredDoctors.map((doc) => (
             <DoctorCard
               key={doc.id}

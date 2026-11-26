@@ -1,5 +1,5 @@
 import React from 'react';
-import { PhoneCall, Sparkles, ShieldCheck } from 'lucide-react';
+import { PhoneCall } from 'lucide-react';
 
 interface NavbarProps {
   onOpenCall: () => void;
@@ -13,32 +13,24 @@ export const Navbar: React.FC<NavbarProps> = ({
   activeTabTitle
 }) => {
   return (
-    <header className="h-20 bg-white border-b border-slate-200/80 px-8 flex items-center justify-between shrink-0">
-      <div>
-        <h1 className="text-xl font-bold text-slate-900 tracking-tight">{activeTabTitle}</h1>
-        <p className="text-xs text-slate-500 font-medium">Healthcare appointment operations and real-time voice orchestration</p>
+    <header className="h-14 bg-white border-b border-graphite-200/80 px-6 flex items-center justify-between shrink-0 select-none">
+      <div className="flex items-center gap-3">
+        <h1 className="text-sm font-semibold text-graphite-900 tracking-tight">{activeTabTitle}</h1>
+        <span className="text-graphite-300">/</span>
+        <span className="text-xs text-graphite-500 font-mono">SQLite clinical records</span>
       </div>
 
-      <div className="flex items-center gap-4">
-        <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs font-medium text-slate-600">
-          <ShieldCheck className="w-4 h-4 text-teal-600" />
-          <span>HIPAA-Compliant Demo Environment</span>
-        </div>
-
+      <div className="flex items-center gap-3">
         <button
           onClick={onOpenCall}
-          className={`flex items-center gap-2.5 px-4 py-2 rounded-lg text-sm font-semibold transition-all shadow-sm ${
+          className={`h-8 px-3 rounded-md text-xs font-medium transition-colors flex items-center gap-2 border ${
             isCallActive
-              ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/20'
-              : 'bg-navy-900 hover:bg-navy-950 text-white shadow-slate-900/10'
+              ? 'bg-telemetry-dim text-white border-telemetry-accent'
+              : 'bg-graphite-900 hover:bg-graphite-800 text-white border-transparent'
           }`}
         >
-          <PhoneCall className={`w-4 h-4 ${isCallActive ? 'animate-bounce text-white' : 'text-teal-400'}`} />
-          <span>{isCallActive ? 'Return to Live Call' : 'Try Voice Assistant'}</span>
-          <span className="flex items-center gap-1 text-[11px] font-normal px-1.5 py-0.5 rounded bg-white/10 text-teal-200">
-            <Sparkles className="w-3 h-3" />
-            AI
-          </span>
+          <PhoneCall className="w-3.5 h-3.5 stroke-[1.5]" />
+          <span>{isCallActive ? 'Return to call' : 'Start voice call'}</span>
         </button>
       </div>
     </header>

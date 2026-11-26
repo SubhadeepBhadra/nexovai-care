@@ -1,12 +1,10 @@
 import React from 'react';
 import {
   LayoutDashboard,
-  UserRoundPlus,
-  CalendarCheck2,
+  Users,
+  Calendar,
   PhoneCall,
-  Activity,
-  HeartPulse,
-  Headphones
+  Activity
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -24,86 +22,90 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const navItems = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'doctors', label: 'Doctor Directory', icon: UserRoundPlus },
-    { id: 'appointments', label: 'Appointments', icon: CalendarCheck2 }
+    { id: 'doctors', label: 'Doctors', icon: Users },
+    { id: 'appointments', label: 'Appointments', icon: Calendar }
   ];
 
   return (
-    <aside className="w-64 bg-navy-950 text-slate-300 flex flex-col shrink-0 border-r border-slate-800">
-      {/* Brand Header */}
-      <div className="h-20 px-6 flex items-center gap-3 border-b border-slate-800/80 bg-navy-950">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-600 to-teal-400 flex items-center justify-center text-white shadow-lg shadow-teal-900/30">
-          <HeartPulse className="w-6 h-6 stroke-[2.2]" />
+    <aside className="w-[240px] bg-graphite-950 text-graphite-400 flex flex-col shrink-0 border-r border-graphite-800/60 font-sans select-none">
+      {/* Brand Header: Exactly 56px tall on 8px grid */}
+      <div className="h-14 px-4 flex items-center justify-between border-b border-graphite-800/60">
+        <div className="flex items-center gap-2">
+          <div className="w-5 h-5 rounded-md bg-graphite-800 flex items-center justify-center text-graphite-200">
+            <Activity className="w-3.5 h-3.5 stroke-[1.75]" />
+          </div>
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-semibold text-sm tracking-tight text-graphite-100">NexovAI</span>
+            <span className="text-xs font-mono text-graphite-400">Care</span>
+          </div>
         </div>
+        <div className="flex items-center gap-1.5 px-2 py-0.5 rounded border border-graphite-800 text-[10px] font-mono text-graphite-400">
+          <span className="w-1.5 h-1.5 rounded-full bg-telemetry-accent" />
+          <span>v1.17</span>
+        </div>
+      </div>
+
+      {/* Navigation List: Rows 36px tall, 4px gaps, section labels 24px above and 8px below */}
+      <div className="flex-1 py-4 px-2 space-y-4">
         <div>
-          <div className="flex items-center gap-1.5">
-            <span className="font-bold text-lg tracking-tight text-white">NexovAI</span>
-            <span className="text-teal-400 font-semibold text-sm px-1.5 py-0.5 rounded bg-teal-950/80 border border-teal-800/50">Care</span>
+          <div className="px-2.5 pb-2 text-[10px] font-mono tracking-wider text-graphite-500 uppercase">
+            Operations
           </div>
-          <p className="text-[11px] text-slate-400 font-medium">Clinical Voice Concierge</p>
-        </div>
-      </div>
 
-      {/* Navigation */}
-      <div className="flex-1 py-6 px-4 space-y-1.5">
-        <div className="px-3 pb-2 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-          Clinical Management
-        </div>
-
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = currentTab === item.id;
-          return (
-            <button
-              key={item.id}
-              onClick={() => setCurrentTab(item.id)}
-              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 ${
-                isActive
-                  ? 'bg-teal-600/20 text-teal-300 border border-teal-500/30 shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
-              }`}
-            >
-              <Icon className={`w-4 h-4 ${isActive ? 'text-teal-400' : 'text-slate-400'}`} />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-
-        <div className="pt-6 px-3 pb-2 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-          AI Voice Assistant
+          <div className="space-y-1">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = currentTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => setCurrentTab(item.id)}
+                  className={`w-full h-9 flex items-center gap-2.5 px-2.5 rounded-md text-xs font-medium transition-colors ${
+                    isActive
+                      ? 'bg-graphite-850 bg-graphite-800/90 text-graphite-100 shadow-2xs border border-graphite-700/50'
+                      : 'text-graphite-400 hover:text-graphite-200 hover:bg-graphite-900'
+                  }`}
+                >
+                  <Icon className={`w-4 h-4 stroke-[1.5] ${isActive ? 'text-graphite-200' : 'text-graphite-500'}`} />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <button
-          onClick={onOpenCall}
-          className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all ${
-            isCallActive
-              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 animate-pulse'
-              : 'text-slate-300 hover:bg-slate-900/80 hover:text-white border border-slate-800'
-          }`}
-        >
-          <div className="flex items-center gap-3">
-            <PhoneCall className={`w-4 h-4 ${isCallActive ? 'text-emerald-400 animate-bounce' : 'text-teal-400'}`} />
-            <span>Assistant Call</span>
+        <div className="pt-2">
+          <div className="px-2.5 pb-2 text-[10px] font-mono tracking-wider text-graphite-500 uppercase">
+            Assistant
           </div>
-          {isCallActive && (
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-          )}
-        </button>
-      </div>
 
-      {/* Footer System Status */}
-      <div className="p-4 border-t border-slate-800/80 bg-slate-950/40">
-        <div className="flex items-center gap-3 p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
-          <div className="w-8 h-8 rounded-lg bg-teal-950 flex items-center justify-center text-teal-400 shrink-0">
-            <Activity className="w-4 h-4" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              <p className="text-xs font-semibold text-slate-200 truncate">Pipecat 1.17 Active</p>
+          <button
+            onClick={onOpenCall}
+            className={`w-full h-9 flex items-center justify-between px-2.5 rounded-md text-xs font-medium transition-colors border ${
+              isCallActive
+                ? 'bg-telemetry-dim/30 border-telemetry-accent text-telemetry-light'
+                : 'bg-graphite-900/50 border-graphite-800 text-graphite-300 hover:bg-graphite-900 hover:text-graphite-100'
+            }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <PhoneCall className={`w-4 h-4 stroke-[1.5] ${isCallActive ? 'text-telemetry-accent' : 'text-graphite-400'}`} />
+              <span>Voice session</span>
             </div>
-            <p className="text-[10px] text-slate-400 truncate">Gemini + ElevenLabs</p>
-          </div>
+            {isCallActive && (
+              <span className="w-1.5 h-1.5 rounded-full bg-telemetry-accent" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Footer System Status: Quiet hairline */}
+      <div className="p-3 border-t border-graphite-800/60 bg-graphite-950 text-xs">
+        <div className="flex items-center justify-between text-[11px] text-graphite-400 font-mono">
+          <span className="flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-telemetry-accent" />
+            <span>Pipeline ready</span>
+          </span>
+          <span className="text-graphite-500">127.0.0.1</span>
         </div>
       </div>
     </aside>

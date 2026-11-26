@@ -83,13 +83,13 @@ export function App() {
     voiceHook.callState === 'listening';
 
   const tabTitles: { [key: string]: string } = {
-    overview: 'Clinical Operations Overview',
-    doctors: 'Medical Staff & Doctor Directory',
-    appointments: 'Appointment Registry & Schedules'
+    overview: 'Operations',
+    doctors: 'Physician Directory',
+    appointments: 'Appointment Registry'
   };
 
   return (
-    <div className="flex h-screen bg-slate-50 font-sans overflow-hidden">
+    <div className="flex h-screen bg-graphite-50 text-graphite-900 font-sans overflow-hidden">
       {/* Navigation Sidebar */}
       <Sidebar
         currentTab={currentTab}
@@ -103,10 +103,10 @@ export function App() {
         <Navbar
           onOpenCall={() => setIsCallModalOpen(true)}
           isCallActive={isCallActive}
-          activeTabTitle={tabTitles[currentTab] || 'Clinical Management'}
+          activeTabTitle={tabTitles[currentTab] || 'Operations'}
         />
 
-        <main className="flex-1 overflow-y-auto p-8">
+        <main className="flex-1 overflow-y-auto p-6">
           {currentTab === 'overview' && (
             <Overview
               stats={stats}
