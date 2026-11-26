@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Star } from 'lucide-react';
 import { Doctor } from '../types';
 
 interface DoctorCardProps {
@@ -11,15 +11,16 @@ export const DoctorCard: React.FC<DoctorCardProps> = ({ doctor, onViewSlots }) =
   const availableSlotsCount = doctor.slots ? doctor.slots.filter(s => s.status === 'available').length : 0;
 
   return (
-    <div className="bg-white rounded-lg border border-graphite-200/80 p-4 shadow-2xs hover:border-graphite-300 transition-colors flex flex-col justify-between h-[210px]">
+    <div className="bg-white rounded-lg border border-graphite-200/80 p-4 shadow-2xs hover:border-graphite-300 transition-colors flex flex-col justify-between h-[210px] font-sans">
       <div>
         <div className="flex items-start justify-between gap-2">
           <div>
             <h3 className="font-semibold text-sm text-graphite-900 leading-snug">{doctor.name}</h3>
-            <p className="text-xs text-graphite-500 font-medium mt-0.5">{doctor.specialty}</p>
+            <p className="text-xs text-graphite-500 font-normal mt-0.5">{doctor.specialty}</p>
           </div>
-          <span className="font-mono text-[11px] text-graphite-600 px-1.5 py-0.5 rounded bg-graphite-100 border border-graphite-200 shrink-0">
-            {doctor.rating.toFixed(1)} ★
+          <span className="inline-flex items-center gap-1 font-mono text-[11px] text-graphite-600 px-1.5 py-0.5 rounded bg-graphite-100 border border-graphite-200 shrink-0">
+            <Star className="w-3 h-3 text-graphite-500 stroke-[1.5]" />
+            <span>{doctor.rating.toFixed(1)}</span>
           </span>
         </div>
 
@@ -30,7 +31,7 @@ export const DoctorCard: React.FC<DoctorCardProps> = ({ doctor, onViewSlots }) =
 
       <div>
         <div className="flex items-center justify-between py-2 border-t border-graphite-100 text-[11px] font-mono text-graphite-600">
-          <span>${doctor.consultation_fee} / consult</span>
+          <span>${doctor.consultation_fee} per consult</span>
           <span>{doctor.consultation_duration}m duration</span>
         </div>
 

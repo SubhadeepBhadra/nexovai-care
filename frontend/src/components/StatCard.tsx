@@ -14,11 +14,11 @@ export const StatCard: React.FC<StatCardProps> = ({
   change
 }) => {
   return (
-    <div className="bg-white rounded-lg border border-graphite-200/80 p-4 flex flex-col justify-between h-24 shadow-2xs">
+    <div className="bg-white rounded-lg border border-graphite-200/80 p-4 flex flex-col justify-between h-24 shadow-2xs font-sans">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-mono text-graphite-500 uppercase tracking-wider">{label}</span>
+        <span className="text-xs text-graphite-500 font-normal">{label}</span>
         {change && (
-          <span className="text-[10px] font-mono text-graphite-500">
+          <span className="text-[11px] font-mono text-graphite-400">
             {change}
           </span>
         )}
@@ -29,7 +29,7 @@ export const StatCard: React.FC<StatCardProps> = ({
           {value}
         </span>
         {subtext && (
-          <span className="text-[11px] text-graphite-500 truncate max-w-[120px]">
+          <span className="text-xs text-graphite-400 truncate max-w-[130px]">
             {subtext}
           </span>
         )}

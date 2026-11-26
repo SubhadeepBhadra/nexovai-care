@@ -94,12 +94,12 @@ export const Appointments: React.FC<AppointmentsProps> = ({
             </div>
           ) : (
             <table className="w-full text-left text-xs">
-              <thead className="bg-graphite-50/80 border-b border-graphite-200 text-graphite-500 font-mono text-[10px] uppercase tracking-wider">
+              <thead className="bg-graphite-50/80 border-b border-graphite-200 text-graphite-500 font-mono text-[10px]">
                 <tr>
                   <th className="px-5 py-3 font-medium">Ref</th>
                   <th className="px-5 py-3 font-medium">Patient phone</th>
                   <th className="px-5 py-3 font-medium">Physician</th>
-                  <th className="px-5 py-3 font-medium">Date & time</th>
+                  <th className="px-5 py-3 font-medium">Date and time</th>
                   <th className="px-5 py-3 font-medium">Status</th>
                   <th className="px-5 py-3 font-medium text-right">Action</th>
                 </tr>

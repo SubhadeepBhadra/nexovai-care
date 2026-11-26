@@ -58,7 +58,7 @@ export const CancelModal: React.FC<CancelModalProps> = ({
         <div className="p-4 space-y-3">
           <div className="bg-graphite-50 border border-graphite-200/80 rounded-md p-3 text-xs space-y-1.5 font-mono">
             <div className="flex justify-between items-center text-[11px]">
-              <span className="text-graphite-500">REF:</span>
+              <span className="text-graphite-500">Ref:</span>
               <span className="text-graphite-900 font-semibold">{appointment.id}</span>
             </div>
             <div className="flex justify-between items-center text-[11px]">

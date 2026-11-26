@@ -37,7 +37,7 @@ def test_websocket_voice_flow():
         assert "available appointments" in reply1["text"].lower()
 
         # 4. User provides slot and phone
-        ws.send_json({"type": "user_speech", "text": "09:00 AM works. My phone number is 555-888-9999"})
+        ws.send_json({"type": "user_speech", "text": "10:00 AM works. My phone number is 555-888-9999"})
         echo2 = ws.receive_json()
         assert echo2["type"] == "transcript"
 

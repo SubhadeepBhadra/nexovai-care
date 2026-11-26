@@ -174,7 +174,7 @@ export const VoiceAssistantModal: React.FC<VoiceAssistantModalProps> = ({
           {latestBooking && (
             <div className="p-3 rounded-md bg-graphite-100 border border-graphite-300 text-graphite-900 text-xs font-mono space-y-1">
               <div className="flex items-center justify-between border-b border-graphite-200 pb-1 font-semibold">
-                <span>APPOINTMENT CONFIRMED</span>
+                <span>Appointment confirmed</span>
                 <span className="text-telemetry-accent">{latestBooking.appointment_id}</span>
               </div>
               <div className="text-[11px] text-graphite-600 space-y-0.5 pt-0.5">
@@ -187,7 +187,7 @@ export const VoiceAssistantModal: React.FC<VoiceAssistantModalProps> = ({
 
           {latestCancellation && (
             <div className="p-3 rounded-md bg-graphite-100 border border-graphite-300 text-graphite-900 text-xs font-mono">
-              <div className="font-semibold text-graphite-800 mb-0.5">APPOINTMENT CANCELLED</div>
+              <div className="font-semibold text-graphite-800 mb-0.5">Appointment cancelled</div>
               <p className="text-[11px] text-graphite-600">{latestCancellation.message}</p>
             </div>
           )}
