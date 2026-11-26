@@ -83,19 +83,17 @@ export function App() {
     voiceHook.callState === 'listening';
 
   const tabTitles: { [key: string]: string } = {
-    overview: 'Operations',
+    overview: 'Clinical Dashboard',
     doctors: 'Physician Directory',
     appointments: 'Appointment Registry'
   };
 
   return (
-    <div className="flex h-screen bg-graphite-50 text-graphite-900 font-sans overflow-hidden">
+    <div className="flex h-screen bg-slate-50 text-slate-900 font-sans overflow-hidden">
       {/* Navigation Sidebar */}
       <Sidebar
         currentTab={currentTab}
         setCurrentTab={setCurrentTab}
-        onOpenCall={() => setIsCallModalOpen(true)}
-        isCallActive={isCallActive}
       />
 
       {/* Main Content Area */}
@@ -103,7 +101,7 @@ export function App() {
         <Navbar
           onOpenCall={() => setIsCallModalOpen(true)}
           isCallActive={isCallActive}
-          activeTabTitle={tabTitles[currentTab] || 'Operations'}
+          activeTabTitle={tabTitles[currentTab] || 'Clinical Dashboard'}
         />
 
         <main className="flex-1 overflow-y-auto p-6">
@@ -113,7 +111,6 @@ export function App() {
               appointments={appointments}
               specialties={specialties}
               doctors={doctors}
-              onOpenCall={() => setIsCallModalOpen(true)}
               onNavigateTab={setCurrentTab}
               onViewDoctorSlots={handleOpenDoctorSlots}
             />
@@ -148,7 +145,6 @@ export function App() {
       <SlotModal
         doctor={selectedDoctor}
         onClose={() => setSelectedDoctor(null)}
-        onOpenCall={() => setIsCallModalOpen(true)}
       />
 
       {/* Cancel Appointment Modal */}

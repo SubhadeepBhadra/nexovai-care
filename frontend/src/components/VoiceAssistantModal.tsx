@@ -5,7 +5,10 @@ import {
   Mic,
   MicOff,
   Send,
-  Activity
+  Activity,
+  HeartPulse,
+  CalendarCheck,
+  CheckCircle2
 } from 'lucide-react';
 import { useVoiceAssistant } from '../hooks/useVoiceAssistant';
 
@@ -63,33 +66,35 @@ export const VoiceAssistantModal: React.FC<VoiceAssistantModalProps> = ({
   const isLive = callState === 'connected' || callState === 'speaking' || callState === 'listening';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-graphite-950/60 backdrop-blur-xs p-4 font-sans select-none">
-      <div className="bg-white rounded-xl max-w-xl w-full border border-graphite-200 shadow-xl overflow-hidden flex flex-col h-[580px] max-h-[85vh]">
-        {/* Header: Dark graphite surface #0f0f10 */}
-        <div className="h-14 px-4 bg-graphite-950 text-graphite-200 flex items-center justify-between shrink-0 border-b border-graphite-800/80">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 font-sans select-none">
+      <div className="bg-white rounded-2xl max-w-xl w-full border border-slate-200 shadow-2xl overflow-hidden flex flex-col h-[600px] max-h-[88vh]">
+        {/* Header */}
+        <div className="h-16 px-6 bg-slate-900 text-white flex items-center justify-between shrink-0 border-b border-slate-800">
           <div className="flex items-center gap-3">
-            <span className="w-2 h-2 rounded-full bg-telemetry-accent" />
+            <div className="w-10 h-10 rounded-xl bg-teal-500/20 border border-teal-500/30 flex items-center justify-center text-teal-400">
+              <HeartPulse className="w-5 h-5" />
+            </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-xs tracking-tight text-white">Voice Assistant Session</span>
-                <span className="text-[10px] font-mono text-graphite-400 px-1.5 py-0.5 rounded bg-graphite-850 border border-graphite-800">
-                  {connectionMode === 'pipecat' ? 'Pipecat' : 'Simulator'}
+                <span className="font-bold text-sm text-white">AI Voice Assistant</span>
+                <span className="text-[10px] font-semibold text-teal-400 px-2 py-0.5 rounded-full bg-teal-950 border border-teal-800">
+                  {connectionMode === 'pipecat' ? 'Pipecat Live' : 'Active Simulator'}
                 </span>
               </div>
-              <div className="flex items-center gap-2 text-[11px] text-graphite-400 font-mono mt-0.5">
-                <span className="capitalize">
+              <div className="flex items-center gap-2 text-xs text-slate-400 mt-0.5">
+                <span className="capitalize text-teal-300 font-medium">
                   {callState === 'idle'
-                    ? 'Standby'
+                    ? 'Ready for call'
                     : callState === 'connecting'
-                    ? 'Connecting pipeline...'
+                    ? 'Connecting...'
                     : callState === 'speaking'
-                    ? 'Agent speaking'
-                    : 'Listening to caller'}
+                    ? 'Doctor assistant speaking'
+                    : 'Listening to caller...'}
                 </span>
                 {isLive && (
                   <>
                     <span>•</span>
-                    <span className="text-graphite-200">{formatTimer(callDuration)}</span>
+                    <span className="font-mono text-white font-semibold">{formatTimer(callDuration)}</span>
                   </>
                 )}
               </div>
@@ -98,25 +103,29 @@ export const VoiceAssistantModal: React.FC<VoiceAssistantModalProps> = ({
 
           <button
             onClick={onClose}
-            className="w-7 h-7 rounded bg-graphite-850 hover:bg-graphite-800 text-graphite-400 hover:text-white flex items-center justify-center transition-colors"
+            className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition-colors"
           >
-            <X className="w-3.5 h-3.5 stroke-[1.5]" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Telemetry Waveform Bar: Quiet neutral columns */}
-        <div className="h-10 bg-graphite-900 px-4 flex items-center justify-between shrink-0 border-b border-graphite-800">
-          <div className="flex items-center gap-1 h-5 flex-1 max-w-xs">
+        {/* Audio Waveform Bar */}
+        <div className="h-11 bg-slate-850 px-6 flex items-center justify-between shrink-0 border-b border-slate-800 bg-slate-900/95">
+          <div className="flex items-center gap-1.5 h-6 flex-1 max-w-xs">
             {Array.from({ length: 24 }).map((_, i) => {
               const height = isLive
-                ? Math.max(15, (Math.sin(i * 0.45 + Date.now() / 250) * 0.5 + 0.5) * audioLevel)
-                : 10;
+                ? Math.max(20, (Math.sin(i * 0.45 + Date.now() / 250) * 0.5 + 0.5) * audioLevel)
+                : 15;
               return (
                 <div
                   key={i}
                   style={{ height: `${height}%` }}
-                  className={`w-1 rounded-xs transition-all duration-75 ${
-                    isLive ? (callState === 'speaking' ? 'bg-telemetry-accent' : 'bg-graphite-400') : 'bg-graphite-700'
+                  className={`w-1 rounded-full transition-all duration-700 ${
+                    isLive
+                      ? callState === 'speaking'
+                        ? 'bg-teal-400'
+                        : 'bg-emerald-400'
+                      : 'bg-slate-700'
                   }`}
                 />
               );
@@ -124,24 +133,27 @@ export const VoiceAssistantModal: React.FC<VoiceAssistantModalProps> = ({
           </div>
 
           {activeTool ? (
-            <div className="flex items-center gap-1.5 px-2 py-0.5 rounded border border-graphite-700 text-graphite-300 text-[10px] font-mono">
-              <Activity className="w-3 h-3 text-telemetry-accent animate-spin" />
-              <span>{activeTool}</span>
+            <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-slate-800 border border-slate-700 text-teal-300 text-xs font-mono">
+              <Activity className="w-3.5 h-3.5 animate-spin text-teal-400" />
+              <span>executing {activeTool}</span>
             </div>
           ) : (
-            <div className="text-[10px] font-mono text-graphite-500">
-              {isMuted ? 'Muted' : isLive ? 'Audio active' : 'Offline'}
+            <div className="text-xs font-medium text-slate-400">
+              {isMuted ? 'Microphone Muted' : isLive ? 'Microphone Active' : 'Standby'}
             </div>
           )}
         </div>
 
         {/* Live Conversation Transcript Feed */}
-        <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-graphite-50/50">
+        <div className="flex-1 p-5 overflow-y-auto space-y-3.5 bg-slate-50/60">
           {transcripts.length === 0 ? (
-            <div className="h-full flex flex-col items-center justify-center text-center p-6 text-graphite-400">
-              <span className="text-xs font-mono text-graphite-600">Assistant session ready</span>
-              <p className="text-xs text-graphite-500 max-w-xs mt-1">
-                Click "Start call" to inquire about physician availability, book consultation slots, or cancel reservations.
+            <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-500">
+              <div className="w-12 h-12 rounded-2xl bg-teal-50 border border-teal-100 flex items-center justify-center text-teal-600 mb-3">
+                <HeartPulse className="w-6 h-6" />
+              </div>
+              <span className="text-sm font-bold text-slate-800">Voice Assistant Ready</span>
+              <p className="text-xs text-slate-500 max-w-sm mt-1 leading-relaxed">
+                Click "Start Call" below to speak with the doctor appointment assistant. Speak your symptoms or requested doctor, and verify your phone number when prompted.
               </p>
             </div>
           ) : (
@@ -150,20 +162,24 @@ export const VoiceAssistantModal: React.FC<VoiceAssistantModalProps> = ({
               return (
                 <div
                   key={t.id}
-                  className={`flex items-start gap-2 ${isAgent ? '' : 'flex-row-reverse'}`}
+                  className={`flex items-start gap-2.5 ${isAgent ? '' : 'flex-row-reverse'}`}
                 >
                   <div
-                    className={`max-w-[85%] rounded-md px-3 py-2 text-xs leading-relaxed border ${
+                    className={`max-w-[85%] rounded-2xl px-4 py-3 text-xs leading-relaxed shadow-xs ${
                       isAgent
-                        ? 'bg-white border-graphite-200 text-graphite-900'
-                        : 'bg-graphite-100 border-graphite-200 text-graphite-900 font-medium'
+                        ? 'bg-white border border-slate-200/80 text-slate-800'
+                        : 'bg-teal-600 text-white font-medium'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-3 mb-1 text-[10px] font-mono text-graphite-500">
-                      <span>{isAgent ? 'NexovAI' : 'Caller'}</span>
+                    <div
+                      className={`flex items-center justify-between gap-3 mb-1 text-[10px] font-semibold ${
+                        isAgent ? 'text-slate-400' : 'text-teal-100'
+                      }`}
+                    >
+                      <span>{isAgent ? 'NexovAI Assistant' : 'You (Caller)'}</span>
                       <span>{t.timestamp}</span>
                     </div>
-                    <p className="font-sans text-xs">{t.text}</p>
+                    <p className="text-xs">{t.text}</p>
                   </div>
                 </div>
               );
@@ -172,62 +188,68 @@ export const VoiceAssistantModal: React.FC<VoiceAssistantModalProps> = ({
 
           {/* Real-time Confirmation Cards */}
           {latestBooking && (
-            <div className="p-3 rounded-md bg-graphite-100 border border-graphite-300 text-graphite-900 text-xs font-mono space-y-1">
-              <div className="flex items-center justify-between border-b border-graphite-200 pb-1 font-semibold">
-                <span>Appointment confirmed</span>
-                <span className="text-telemetry-accent">{latestBooking.appointment_id}</span>
+            <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-slate-900 text-xs space-y-2">
+              <div className="flex items-center justify-between border-b border-emerald-200/70 pb-1.5 font-bold text-emerald-800">
+                <span className="flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  <span>Appointment Confirmed</span>
+                </span>
+                <span className="font-mono text-emerald-700">{latestBooking.appointment_id}</span>
               </div>
-              <div className="text-[11px] text-graphite-600 space-y-0.5 pt-0.5">
-                <div>Physician: {latestBooking.doctor_name} ({latestBooking.specialty})</div>
-                <div>Slot: {latestBooking.date} at {latestBooking.time}</div>
-                <div>Phone: {latestBooking.phone_number}</div>
+              <div className="text-xs text-slate-600 space-y-1 pt-0.5">
+                <div>Physician: <strong className="text-slate-800">{latestBooking.doctor_name}</strong> ({latestBooking.specialty})</div>
+                <div>Schedule: <strong className="text-slate-800">{latestBooking.date}</strong> at <strong className="text-slate-800">{latestBooking.time}</strong></div>
+                <div>Registered Phone: <strong className="font-mono text-slate-800">{latestBooking.phone_number}</strong></div>
               </div>
             </div>
           )}
 
           {latestCancellation && (
-            <div className="p-3 rounded-md bg-graphite-100 border border-graphite-300 text-graphite-900 text-xs font-mono">
-              <div className="font-semibold text-graphite-800 mb-0.5">Appointment cancelled</div>
-              <p className="text-[11px] text-graphite-600">{latestCancellation.message}</p>
+            <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-slate-900 text-xs">
+              <div className="font-bold text-amber-800 mb-1 flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-amber-600" />
+                <span>Appointment Cancelled & Slot Restored</span>
+              </div>
+              <p className="text-xs text-slate-600">{latestCancellation.message}</p>
             </div>
           )}
 
           <div ref={transcriptEndRef} />
         </div>
 
-        {/* Controls: Form and Buttons snapped to 4px/8px */}
-        <div className="p-3 bg-white border-t border-graphite-200 shrink-0 space-y-2.5">
+        {/* Controls */}
+        <div className="p-4 bg-white border-t border-slate-200 shrink-0 space-y-3">
           <form onSubmit={handleSend} className="flex items-center gap-2">
             <input
               type="text"
-              placeholder={isLive ? "Speak into microphone or type..." : "Start call to converse..."}
+              placeholder={isLive ? "Speak into your mic or type a message..." : "Start call to speak with the assistant..."}
               value={typedMessage}
               onChange={(e) => setTypedMessage(e.target.value)}
               disabled={!isLive}
-              className="flex-1 h-8 px-3 text-xs rounded-md border border-graphite-200 focus:outline-none focus:border-graphite-400 disabled:bg-graphite-100 disabled:text-graphite-400"
+              className="flex-1 h-9 px-3.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-teal-500 disabled:bg-slate-50 disabled:text-slate-400"
             />
             <button
               type="submit"
               disabled={!isLive || !typedMessage.trim()}
-              className="h-8 px-3 rounded-md bg-graphite-900 hover:bg-graphite-800 text-white text-xs font-medium transition-colors disabled:opacity-40"
+              className="h-9 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors disabled:opacity-40"
             >
-              <Send className="w-3 h-3 stroke-[1.5]" />
+              <Send className="w-3.5 h-3.5" />
             </button>
           </form>
 
-          <div className="flex items-center justify-between pt-0.5">
+          <div className="flex items-center justify-between pt-1">
             <div>
               {isLive && (
                 <button
                   type="button"
                   onClick={toggleMute}
-                  className={`h-7 px-2.5 rounded text-xs font-medium border transition-colors flex items-center gap-1.5 ${
+                  className={`h-8 px-3 rounded-xl text-xs font-semibold border transition-colors flex items-center gap-1.5 ${
                     isMuted
                       ? 'bg-rose-50 border-rose-200 text-rose-700'
-                      : 'bg-graphite-100 hover:bg-graphite-200 border-graphite-200 text-graphite-700'
+                      : 'bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-700'
                   }`}
                 >
-                  {isMuted ? <MicOff className="w-3 h-3 stroke-[1.5]" /> : <Mic className="w-3 h-3 stroke-[1.5]" />}
+                  {isMuted ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
                   <span>{isMuted ? 'Unmute' : 'Mute'}</span>
                 </button>
               )}
@@ -237,17 +259,17 @@ export const VoiceAssistantModal: React.FC<VoiceAssistantModalProps> = ({
               {!isLive ? (
                 <button
                   onClick={startCall}
-                  className="h-8 px-4 rounded-md bg-telemetry-accent hover:bg-teal-700 text-white text-xs font-medium transition-colors shadow-2xs"
+                  className="h-9 px-5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition-all shadow-sm"
                 >
-                  Start call
+                  Start Call
                 </button>
               ) : (
                 <button
                   onClick={endCall}
-                  className="h-8 px-3.5 rounded-md bg-graphite-900 hover:bg-rose-700 text-white text-xs font-medium transition-colors flex items-center gap-1.5"
+                  className="h-9 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-sm"
                 >
-                  <PhoneOff className="w-3 h-3 stroke-[1.5]" />
-                  <span>End call</span>
+                  <PhoneOff className="w-3.5 h-3.5" />
+                  <span>End Call</span>
                 </button>
               )}
             </div>

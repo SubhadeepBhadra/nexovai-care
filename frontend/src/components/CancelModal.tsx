@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Phone } from 'lucide-react';
+import { X, Phone, AlertTriangle, ShieldCheck } from 'lucide-react';
 import { Appointment } from '../types';
 
 interface CancelModalProps {
@@ -23,7 +23,7 @@ export const CancelModal: React.FC<CancelModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!phoneInput.trim()) {
-      setErrorMsg('Enter registered caller phone number for verification.');
+      setErrorMsg('Please enter the patient phone number to confirm cancellation.');
       return;
     }
     setLoading(true);
@@ -32,96 +32,102 @@ export const CancelModal: React.FC<CancelModalProps> = ({
       await onConfirmCancel(appointment.id, phoneInput.trim(), reasonInput.trim());
       onClose();
     } catch (err: any) {
-      setErrorMsg(err.message || 'Verification failed. Phone number does not match record.');
+      setErrorMsg(err.message || 'Verification failed. Phone number does not match booking record.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-graphite-950/60 backdrop-blur-xs p-4 font-sans select-none">
-      <div className="bg-white rounded-xl max-w-sm w-full border border-graphite-200 shadow-xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 font-sans select-none">
+      <div className="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="px-4 py-3 bg-graphite-50 border-b border-graphite-200 flex items-center justify-between">
-          <h3 className="font-semibold text-xs tracking-tight text-graphite-900 font-mono">
-            Cancel appointment record
-          </h3>
+        <div className="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-rose-500" />
+            <h3 className="font-bold text-sm text-slate-900">
+              Cancel Appointment
+            </h3>
+          </div>
           <button
             onClick={onClose}
-            className="w-6 h-6 rounded bg-graphite-200/80 hover:bg-graphite-300 text-graphite-600 flex items-center justify-center transition-colors"
+            className="w-7 h-7 rounded-lg bg-slate-200/80 hover:bg-slate-300 text-slate-600 flex items-center justify-center transition-colors"
           >
-            <X className="w-3.5 h-3.5 stroke-[1.5]" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Appointment Details */}
-        <div className="p-4 space-y-3">
-          <div className="bg-graphite-50 border border-graphite-200/80 rounded-md p-3 text-xs space-y-1.5 font-mono">
-            <div className="flex justify-between items-center text-[11px]">
-              <span className="text-graphite-500">Ref:</span>
-              <span className="text-graphite-900 font-semibold">{appointment.id}</span>
+        <div className="p-6 space-y-4">
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs space-y-2">
+            <div className="flex justify-between items-center">
+              <span className="text-slate-500 font-medium">Booking ID:</span>
+              <span className="font-mono font-bold text-slate-900">{appointment.id}</span>
             </div>
-            <div className="flex justify-between items-center text-[11px]">
-              <span className="text-graphite-500">Physician:</span>
-              <span className="text-graphite-800">{appointment.doctor_name || appointment.doctor_id}</span>
+            <div className="flex justify-between items-center">
+              <span className="text-slate-500 font-medium">Physician:</span>
+              <span className="font-semibold text-slate-800">{appointment.doctor_name || appointment.doctor_id}</span>
             </div>
-            <div className="flex justify-between items-center text-[11px]">
-              <span className="text-graphite-500">Slot:</span>
-              <span className="text-graphite-800">{appointment.appointment_date} {appointment.appointment_time}</span>
+            <div className="flex justify-between items-center">
+              <span className="text-slate-500 font-medium">Date & Time:</span>
+              <span className="font-semibold text-slate-800">{appointment.appointment_date} at {appointment.appointment_time}</span>
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-3">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-[11px] font-mono text-graphite-700 mb-1">
-                Verify caller phone number
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Verify Registered Patient Phone
               </label>
               <div className="relative">
-                <Phone className="w-3.5 h-3.5 text-graphite-400 absolute left-2.5 top-2.5" />
+                <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                 <input
                   type="text"
                   placeholder="+1-555-..."
                   value={phoneInput}
                   onChange={(e) => setPhoneInput(e.target.value)}
-                  className="w-full h-8 pl-8 pr-2.5 text-xs rounded-md border border-graphite-200 focus:outline-none focus:border-graphite-400 font-mono"
+                  className="w-full h-10 pl-9 pr-3 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-rose-500 font-mono"
                   required
                 />
               </div>
+              <p className="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
+                <ShieldCheck className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                <span>Security rule: Must match the spoken/booked phone number.</span>
+              </p>
             </div>
 
             <div>
-              <label className="block text-[11px] font-mono text-graphite-700 mb-1">
-                Reason note
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Cancellation Reason
               </label>
               <input
                 type="text"
                 value={reasonInput}
                 onChange={(e) => setReasonInput(e.target.value)}
-                className="w-full h-8 px-2.5 text-xs rounded-md border border-graphite-200 focus:outline-none focus:border-graphite-400"
+                className="w-full h-10 px-3 text-xs sm:text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-slate-400"
               />
             </div>
 
             {errorMsg && (
-              <div className="p-2.5 rounded-md bg-rose-50 border border-rose-200 text-[11px] text-rose-700 font-mono">
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700">
                 {errorMsg}
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-2 pt-1">
+            <div className="pt-2 flex items-center justify-end gap-3">
               <button
                 type="button"
                 onClick={onClose}
-                disabled={loading}
-                className="h-8 px-3 rounded text-xs font-medium bg-graphite-100 hover:bg-graphite-200 text-graphite-700 transition-colors"
+                className="h-9 px-4 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
               >
-                Keep
+                Keep Appointment
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="h-8 px-3.5 rounded bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium transition-colors disabled:opacity-50"
+                className="h-9 px-4 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors shadow-sm disabled:opacity-50"
               >
-                {loading ? 'Processing...' : 'Confirm cancel'}
+                {loading ? 'Cancelling...' : 'Confirm Cancellation'}
               </button>
             </div>
           </form>

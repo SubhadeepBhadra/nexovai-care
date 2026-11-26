@@ -1,5 +1,5 @@
 import React from 'react';
-import { PhoneCall } from 'lucide-react';
+import { PhoneCall, CalendarCheck } from 'lucide-react';
 
 interface NavbarProps {
   onOpenCall: () => void;
@@ -13,24 +13,32 @@ export const Navbar: React.FC<NavbarProps> = ({
   activeTabTitle
 }) => {
   return (
-    <header className="h-14 bg-white border-b border-graphite-200/80 px-6 flex items-center justify-between shrink-0 select-none">
+    <header className="h-16 bg-white border-b border-slate-200/80 px-8 flex items-center justify-between shrink-0 select-none shadow-xs">
       <div className="flex items-center gap-3">
-        <h1 className="text-sm font-semibold text-graphite-900 tracking-tight">{activeTabTitle}</h1>
-        <span className="text-graphite-300">/</span>
-        <span className="text-xs text-graphite-500 font-mono">SQLite clinical records</span>
+        <h1 className="text-base font-bold text-slate-800 tracking-tight">{activeTabTitle}</h1>
+        <span className="text-slate-300">|</span>
+        <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+          <CalendarCheck className="w-4 h-4 text-teal-600" />
+          <span>NexovAI Care Medical Center</span>
+        </div>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-4">
+        <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-xs text-slate-600">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span>Clinic Appointments Live</span>
+        </div>
+
         <button
           onClick={onOpenCall}
-          className={`h-8 px-3 rounded-md text-xs font-medium transition-colors flex items-center gap-2 border ${
+          className={`h-9 px-4 rounded-lg text-xs font-semibold transition-all flex items-center gap-2 shadow-sm ${
             isCallActive
-              ? 'bg-telemetry-dim text-white border-telemetry-accent'
-              : 'bg-graphite-900 hover:bg-graphite-800 text-white border-transparent'
+              ? 'bg-teal-700 text-white hover:bg-teal-800 ring-2 ring-teal-500 ring-offset-2'
+              : 'bg-teal-600 hover:bg-teal-700 text-white'
           }`}
         >
-          <PhoneCall className="w-3.5 h-3.5 stroke-[1.5]" />
-          <span>{isCallActive ? 'Return to call' : 'Start voice call'}</span>
+          <PhoneCall className="w-3.5 h-3.5" />
+          <span>{isCallActive ? 'Return to Voice Call' : 'Book with AI Assistant'}</span>
         </button>
       </div>
     </header>

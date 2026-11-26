@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronRight, Star } from 'lucide-react';
+import { Calendar, Star, Stethoscope, ChevronRight } from 'lucide-react';
 import { Doctor } from '../types';
 
 interface DoctorCardProps {
@@ -11,41 +11,49 @@ export const DoctorCard: React.FC<DoctorCardProps> = ({ doctor, onViewSlots }) =
   const availableSlotsCount = doctor.slots ? doctor.slots.filter(s => s.status === 'available').length : 0;
 
   return (
-    <div className="bg-white rounded-lg border border-graphite-200/80 p-4 shadow-2xs hover:border-graphite-300 transition-colors flex flex-col justify-between h-[210px] font-sans">
+    <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm hover:shadow-md hover:border-teal-200 transition-all flex flex-col justify-between h-[230px]">
       <div>
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <h3 className="font-semibold text-sm text-graphite-900 leading-snug">{doctor.name}</h3>
-            <p className="text-xs text-graphite-500 font-normal mt-0.5">{doctor.specialty}</p>
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-teal-50 border border-teal-100 flex items-center justify-center text-teal-700 font-bold text-sm shrink-0">
+              {doctor.name.replace('Dr. ', '').split(' ').map(n => n[0]).join('')}
+            </div>
+            <div>
+              <h3 className="font-bold text-sm text-slate-800 leading-snug">{doctor.name}</h3>
+              <span className="inline-block mt-0.5 px-2 py-0.5 rounded-md text-[11px] font-medium bg-teal-50 text-teal-700 border border-teal-100">
+                {doctor.specialty}
+              </span>
+            </div>
           </div>
-          <span className="inline-flex items-center gap-1 font-mono text-[11px] text-graphite-600 px-1.5 py-0.5 rounded bg-graphite-100 border border-graphite-200 shrink-0">
-            <Star className="w-3 h-3 text-graphite-500 stroke-[1.5]" />
+          <div className="flex items-center gap-1 text-xs font-semibold text-amber-600 bg-amber-50 px-2 py-1 rounded-md border border-amber-200/60 shrink-0">
+            <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
             <span>{doctor.rating.toFixed(1)}</span>
-          </span>
+          </div>
         </div>
 
-        <p className="text-xs text-graphite-500 mt-2 line-clamp-2 leading-relaxed">
+        <p className="text-xs text-slate-600 mt-3 line-clamp-2 leading-relaxed">
           {doctor.bio || doctor.qualifications}
         </p>
       </div>
 
-      <div>
-        <div className="flex items-center justify-between py-2 border-t border-graphite-100 text-[11px] font-mono text-graphite-600">
-          <span>${doctor.consultation_fee} per consult</span>
-          <span>{doctor.consultation_duration}m duration</span>
+      <div className="pt-3 border-t border-slate-100">
+        <div className="flex items-center justify-between text-xs text-slate-500 mb-3">
+          <span className="font-semibold text-slate-700">${doctor.consultation_fee} / consult</span>
+          <span>{doctor.consultation_duration} mins</span>
         </div>
 
-        <div className="flex items-center justify-between pt-1">
-          <span className="text-[11px] font-mono text-graphite-500">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-medium text-emerald-600 flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
             {availableSlotsCount} open {availableSlotsCount === 1 ? 'slot' : 'slots'}
           </span>
 
           <button
             onClick={() => onViewSlots(doctor)}
-            className="h-7 px-2.5 rounded text-xs font-medium bg-graphite-100 hover:bg-graphite-200 text-graphite-800 transition-colors border border-graphite-200/80 flex items-center gap-1"
+            className="h-8 px-3 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-teal-700 text-white transition-colors flex items-center gap-1 shadow-xs"
           >
-            <span>View slots</span>
-            <ChevronRight className="w-3 h-3 stroke-[1.5]" />
+            <span>View & Book</span>
+            <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
